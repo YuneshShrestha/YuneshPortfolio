@@ -8,6 +8,10 @@ export const profile: Profile = {
   email: "yuneshshrestha24@gmail.com",
   summary:
     "Highly motivated and detail-oriented Flutter Developer and Coding Instructor with a strong passion for scalable system design and building innovative and user-friendly mobile applications. Experienced in project-based programming instruction, collaborative software development, and creating reliable cross-platform applications.",
+  avatar: {
+    src: "/yunesh_image.jpeg",
+    alt: "Yunesh Shrestha",
+  },
   proficiencies: [
     "Flutter & Dart",
     "Go",

@@ -2,6 +2,7 @@ import { BadgeCheck, Download, GraduationCap, MapPin } from "lucide-react";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { ChipList } from "@/components/ui/Chip";
 import { BentoTile } from "@/components/ui/Panel";
+import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { RetroButton, RetroLink } from "@/components/ui/RetroButton";
 import { education } from "@/data/education";
 import { experience } from "@/data/experience";
@@ -9,22 +10,13 @@ import { highlightStat, profile } from "@/data/profile";
 import type { AppProps } from "@/types/os";
 
 const currentRoles = experience.filter((item) => item.current);
-const initials = profile.name
-  .split(" ")
-  .map((part) => part[0])
-  .join("");
 
 export function AboutApp({ openApp }: AppProps) {
   return (
     <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-6 sm:p-4">
       <BentoTile className="sm:col-span-4 sm:row-span-2">
         <div className="flex items-center gap-3">
-          <span
-            aria-hidden
-            className="grid size-14 shrink-0 place-items-center titlebar-active font-mono text-xl font-bold text-surface bevel-raised"
-          >
-            {initials}
-          </span>
+          <ProfileAvatar size="lg" />
           <div className="min-w-0">
             <h2 className="text-2xl font-semibold tracking-tight">{profile.name}</h2>
             <p className="text-ui text-ink-muted">{profile.headline}</p>

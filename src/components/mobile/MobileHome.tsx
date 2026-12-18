@@ -3,6 +3,7 @@
 import { MapPin } from "lucide-react";
 import { Clock } from "@/components/os/Clock";
 import { AppIcon } from "@/components/ui/AppIcon";
+import { ProfileAvatar } from "@/components/ui/ProfileAvatar";
 import { apps, mobileDockIds } from "@/data/apps";
 import { profile } from "@/data/profile";
 import { cn } from "@/lib/cn";
@@ -37,21 +38,29 @@ function ProfileWidget({ platform }: { platform: MobilePlatform }) {
     return (
       <section aria-label="At a glance" className="px-2 pt-6 pb-4 text-white drop-shadow">
         <Clock format="time" className="block text-6xl font-light tracking-tight" />
-        <p className="mt-1 text-sm font-medium">{profile.name}</p>
-        <p className="text-micro opacity-85">{profile.headline}</p>
+        <div className="mt-2 flex items-center gap-2.5">
+          <ProfileAvatar size="sm" className="rounded-full ring-1 ring-white/30" />
+          <div className="min-w-0">
+            <p className="text-sm font-medium">{profile.name}</p>
+            <p className="text-micro opacity-85">{profile.headline}</p>
+          </div>
+        </div>
       </section>
     );
   }
 
   return (
-    <section aria-label="Profile" className="flex flex-col gap-1 rounded-3xl p-4 text-white ring-1 ring-white/25 glass">
-      <p className="text-micro font-semibold tracking-wide uppercase opacity-80">Portfolio</p>
-      <p className="text-xl font-semibold">{profile.name}</p>
-      <p className="text-ui opacity-90">{profile.headline}</p>
-      <p className="mt-1 flex items-center gap-1 text-micro opacity-80">
-        <MapPin aria-hidden className="size-3" />
-        {profile.location}
-      </p>
+    <section aria-label="Profile" className="flex items-center justify-between gap-3 rounded-3xl p-4 text-white ring-1 ring-white/25 glass">
+      <div className="flex min-w-0 flex-col gap-1">
+        <p className="text-micro font-semibold tracking-wide uppercase opacity-80">Portfolio</p>
+        <p className="text-xl font-semibold">{profile.name}</p>
+        <p className="text-ui opacity-90">{profile.headline}</p>
+        <p className="mt-1 flex items-center gap-1 text-micro opacity-80">
+          <MapPin aria-hidden className="size-3" />
+          {profile.location}
+        </p>
+      </div>
+      <ProfileAvatar size="lg" className="rounded-2xl ring-1 ring-white/25" />
     </section>
   );
 }

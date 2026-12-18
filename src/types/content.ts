@@ -3,12 +3,18 @@ export type ExternalLink = {
   href: string;
 };
 
+export type ProfileAvatar = {
+  src: string;
+  alt: string;
+};
+
 export type Profile = {
   name: string;
   headline: string;
   location: string;
   email: string;
   summary: string;
+  avatar: ProfileAvatar;
   proficiencies: readonly string[];
   license: {
     title: string;
