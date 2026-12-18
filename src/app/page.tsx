@@ -1,11 +1,5 @@
-import { BootScreen } from "@/components/os/BootScreen";
-import { Desktop } from "@/components/os/Desktop";
+import { OsRoot } from "@/components/os/OsRoot";
 
 export default function Home() {
-  return (
-    <>
-      <Desktop />
-      <BootScreen />
-    </>
-  );
+  return <OsRoot />;
 }

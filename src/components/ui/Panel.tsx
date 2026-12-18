@@ -10,7 +10,7 @@ type BentoTileProps = {
 /** Modern content card set into a sunken Win95 field. */
 export function BentoTile({ label, className, children }: BentoTileProps) {
   return (
-    <section className={cn("flex flex-col gap-3 bg-surface p-4 bevel-sunken", className)}>
+    <section className={cn("flex flex-col gap-3 rounded-os bg-surface p-4 bevel-sunken", className)}>
       {label && (
         <h3 className="font-mono text-micro uppercase tracking-widest text-ink-subtle">{label}</h3>
       )}
@@ -29,7 +29,7 @@ type GroupBoxProps = {
 export function GroupBox({ legend, className, children }: GroupBoxProps) {
   return (
     <fieldset
-      className={cn("etched min-w-0 px-3 pt-1 pb-3", className)}
+      className={cn("etched min-w-0 rounded-os px-3 pt-1 pb-3", className)}
     >
       <legend className="px-1 text-ui font-semibold">{legend}</legend>
       {children}

@@ -1,8 +1,12 @@
 import type { LucideIcon } from "lucide-react";
 
-export type AppId = "about" | "experience" | "projects" | "skills" | "education" | "contact" | "resume";
+export type AppId = "about" | "experience" | "projects" | "skills" | "education" | "contact" | "resume" | "settings";
 
-export type AppTone = "navy" | "teal" | "amber" | "rose" | "green" | "violet" | "red";
+export type AppTone = "navy" | "teal" | "amber" | "rose" | "green" | "violet" | "red" | "slate";
+
+export type DesktopPlatform = "windows" | "mac" | "linux";
+export type MobilePlatform = "android" | "ios";
+export type Platform = DesktopPlatform | MobilePlatform;
 
 export type AppDefinition = {
   id: AppId;

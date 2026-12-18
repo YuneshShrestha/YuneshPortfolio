@@ -30,6 +30,15 @@
   --color-tone-green: #15803d;
   --color-tone-violet: #6d28d9;
   --color-tone-red: #b91c1c;
+  --color-tone-slate: #475569;
+
+  /* Window control lights (Mac-style title bar) */
+  --color-light-close: #ff5f57;
+  --color-light-minimize: #febc2e;
+  --color-light-zoom: #28c840;
+
+  /* Overridden per OS below; 0 keeps the classic square look. */
+  --radius-os: 0px;
 
   --text-ui: 0.8125rem;
   --text-ui--line-height: 1.25rem;
@@ -40,37 +49,132 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-os, var(--font-geist-sans));
   --font-mono: var(--font-geist-mono);
 }
 
-@utility bevel-raised {
-  box-shadow:
+/*
+ * OS themes. `data-os` is set on the shell root; modern OSes swap the Win95 bevels,
+ * palette, radius and font for flat native-feeling equivalents so app content adapts
+ * without per-app code.
+ */
+:root {
+  --bevel-raised:
     inset -1px -1px var(--color-chrome-dark),
     inset 1px 1px var(--color-surface),
     inset -2px -2px var(--color-chrome-shadow),
     inset 2px 2px var(--color-chrome-light);
-}
-
-@utility bevel-sunken {
-  box-shadow:
+  --bevel-sunken:
     inset -1px -1px var(--color-surface),
     inset 1px 1px var(--color-chrome-shadow),
     inset -2px -2px var(--color-chrome-light),
     inset 2px 2px var(--color-chrome-dark);
+  --bevel-thin:
+    inset -1px -1px var(--color-surface),
+    inset 1px 1px var(--color-chrome-shadow);
+  --etched-border: var(--color-chrome-shadow);
+  --etched-shadow:
+    1px 1px var(--color-surface),
+    inset 1px 1px var(--color-surface);
+  --focus-ring: 1px dotted var(--color-chrome-dark);
+  --focus-offset: -4px;
+}
+
+[data-os="mac"],
+[data-os="linux"],
+[data-os="android"],
+[data-os="ios"] {
+  --radius-os: 0.5rem;
+  --font-os: system-ui, var(--font-geist-sans), sans-serif;
+  --bevel-raised: 0 0 0 1px rgb(0 0 0 / 0.1), 0 1px 2px rgb(0 0 0 / 0.08);
+  --bevel-sunken: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  --bevel-thin: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+  --etched-border: var(--color-line);
+  --etched-shadow: none;
+  --focus-ring: 2px solid var(--color-title);
+  --focus-offset: 2px;
+}
+
+[data-os="mac"] {
+  --color-chrome: #ececec;
+  --color-chrome-light: #f6f6f6;
+  --color-chrome-shadow: #b0b0b5;
+  --color-chrome-dark: #1d1d1f;
+  --color-title: #007aff;
+  --color-title-end: #5ac8fa;
+  --color-highlight: #0a64d6;
+  --color-surface-muted: #f5f5f7;
+  --wallpaper:
+    radial-gradient(at 15% 20%, #a855f7 0, transparent 50%),
+    radial-gradient(at 85% 25%, #f97316 0, transparent 45%),
+    radial-gradient(at 60% 90%, #ec4899 0, transparent 50%),
+    linear-gradient(160deg, #1e3a8a, #4c1d95);
+}
+
+[data-os="linux"] {
+  --radius-os: 0.75rem;
+  --color-chrome: #ebebed;
+  --color-chrome-light: #fafafb;
+  --color-chrome-shadow: #9a9996;
+  --color-chrome-dark: #241f31;
+  --color-title: #3584e4;
+  --color-title-end: #62a0ea;
+  --color-highlight: #3584e4;
+  --color-surface-muted: #f6f5f4;
+  --wallpaper:
+    radial-gradient(at 80% 100%, #e66100 0, transparent 55%),
+    radial-gradient(at 10% 0%, #613583 0, transparent 60%),
+    linear-gradient(200deg, #241f31, #3d1d4f);
+}
+
+[data-os="android"] {
+  --radius-os: 1rem;
+  --color-chrome: #e9edf6;
+  --color-chrome-light: #f5f7fc;
+  --color-chrome-shadow: #73777f;
+  --color-chrome-dark: #191c20;
+  --color-title: #3f5f90;
+  --color-title-end: #6f8fc6;
+  --color-highlight: #3f5f90;
+  --color-surface-muted: #f3f5fa;
+  --wallpaper:
+    radial-gradient(at 20% 15%, #5eead4 0, transparent 50%),
+    radial-gradient(at 90% 80%, #6366f1 0, transparent 55%),
+    linear-gradient(170deg, #0f766e, #1e3a8a);
+}
+
+[data-os="ios"] {
+  --radius-os: 0.75rem;
+  --color-chrome: #f2f2f7;
+  --color-chrome-light: #ffffff;
+  --color-chrome-shadow: #8e8e93;
+  --color-chrome-dark: #1c1c1e;
+  --color-title: #007aff;
+  --color-title-end: #5ac8fa;
+  --color-highlight: #007aff;
+  --color-surface-muted: #f2f2f7;
+  --wallpaper:
+    radial-gradient(at 20% 10%, #60a5fa 0, transparent 50%),
+    radial-gradient(at 80% 50%, #f472b6 0, transparent 50%),
+    radial-gradient(at 30% 95%, #fb923c 0, transparent 50%),
+    linear-gradient(180deg, #312e81, #831843);
+}
+
+@utility bevel-raised {
+  box-shadow: var(--bevel-raised);
+}
+
+@utility bevel-sunken {
+  box-shadow: var(--bevel-sunken);
 }
 
 @utility bevel-thin {
-  box-shadow:
-    inset -1px -1px var(--color-surface),
-    inset 1px 1px var(--color-chrome-shadow);
+  box-shadow: var(--bevel-thin);
 }
 
 @utility etched {
-  border: 1px solid var(--color-chrome-shadow);
-  box-shadow:
-    1px 1px var(--color-surface),
-    inset 1px 1px var(--color-surface);
+  border: 1px solid var(--etched-border);
+  box-shadow: var(--etched-shadow);
 }
 
 @utility edge-top {
@@ -113,9 +217,24 @@
     16px 16px;
 }
 
+@utility wallpaper {
+  background: var(--wallpaper);
+  background-size: cover;
+}
+
+@utility glass {
+  background-color: rgb(255 255 255 / 0.35);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+
+@utility glass-dark {
+  background-color: rgb(20 20 24 / 0.55);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+
 @utility focus-dotted {
-  outline: 1px dotted var(--color-chrome-dark);
-  outline-offset: -4px;
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
 }
 
 @layer base {
@@ -125,7 +244,8 @@
   }
 
   body {
-    background: var(--color-desktop);
+    /* Dark until the OS shell mounts, so no theme flashes the wrong wallpaper. */
+    background: var(--color-chrome-dark);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
   }
@@ -140,20 +260,21 @@
     color: var(--color-surface);
   }
 
-  * {
+  /* Chunky Win95 scrollbars only on the Windows look; other OSes keep native ones. */
+  [data-os="windows"] * {
     scrollbar-color: var(--color-chrome-shadow) var(--color-chrome-light);
   }
 
-  ::-webkit-scrollbar {
+  [data-os="windows"] ::-webkit-scrollbar {
     width: 16px;
     height: 16px;
   }
 
-  ::-webkit-scrollbar-track {
+  [data-os="windows"] ::-webkit-scrollbar-track {
     background: var(--color-chrome-light);
   }
 
-  ::-webkit-scrollbar-thumb {
+  [data-os="windows"] ::-webkit-scrollbar-thumb {
     background: var(--color-chrome);
     box-shadow:
       inset -1px -1px var(--color-chrome-dark),

@@ -9,7 +9,7 @@ export function Chip({ children, variant = "default" }: ChipProps) {
   return (
     <li
       className={cn(
-        "border px-2 py-0.5 text-micro font-medium",
+        "rounded-os border px-2 py-0.5 text-micro font-medium",
         variant === "strong"
           ? "border-title bg-title text-surface"
           : "border-line bg-surface-muted text-ink-muted",

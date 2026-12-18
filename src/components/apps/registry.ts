@@ -5,6 +5,7 @@ import { EducationApp } from "@/components/apps/EducationApp";
 import { ExperienceApp } from "@/components/apps/ExperienceApp";
 import { ProjectsApp } from "@/components/apps/ProjectsApp";
 import { ResumeApp } from "@/components/apps/ResumeApp";
+import { SettingsApp } from "@/components/apps/SettingsApp";
 import { SkillsApp } from "@/components/apps/SkillsApp";
 import type { AppId, AppProps } from "@/types/os";
 
@@ -16,4 +17,5 @@ export const appComponents: Record<AppId, ComponentType<AppProps>> = {
   education: EducationApp,
   contact: ContactApp,
   resume: ResumeApp,
+  settings: SettingsApp,
 };

@@ -1,18 +1,41 @@
 "use client";
 
 import { motion, type MotionStyle, useDragControls, useMotionValue, useReducedMotion } from "framer-motion";
-import { Copy, Minus, Square, X } from "lucide-react";
 import type { ReactNode, RefObject } from "react";
-import { AppIcon } from "@/components/ui/AppIcon";
+import { ClassicTitleBar, LinuxTitleBar, MacTitleBar, type TitleBarProps } from "@/components/os/TitleBars";
 import { cn } from "@/lib/cn";
-import type { AppDefinition, WindowState } from "@/types/os";
+import type { AppDefinition, DesktopPlatform, WindowState } from "@/types/os";
 
 const CASCADE_STEP = 28;
 const CASCADE_SLOTS = 6;
-const ORIGIN = { top: 16, left: 112 };
 const EDGE_GAP = 16;
 
+const variants: Record<
+  DesktopPlatform,
+  { origin: { top: number; left: number }; TitleBar: (props: TitleBarProps) => ReactNode; frame: string; body: string }
+> = {
+  windows: {
+    origin: { top: 16, left: 112 },
+    TitleBar: ClassicTitleBar,
+    frame: "bg-chrome p-1 bevel-raised",
+    body: "mt-1 bg-surface bevel-sunken",
+  },
+  mac: {
+    origin: { top: 24, left: 48 },
+    TitleBar: MacTitleBar,
+    frame: "overflow-hidden rounded-xl bg-surface ring-1 ring-black/15 shadow-xl shadow-black/30",
+    body: "bg-surface-muted",
+  },
+  linux: {
+    origin: { top: 24, left: 32 },
+    TitleBar: LinuxTitleBar,
+    frame: "overflow-hidden rounded-xl bg-surface ring-1 ring-black/20 shadow-xl shadow-black/40",
+    body: "bg-surface-muted",
+  },
+};
+
 type WindowProps = {
+  variant: DesktopPlatform;
   app: AppDefinition;
   state: WindowState;
   active: boolean;
@@ -25,22 +48,8 @@ type WindowProps = {
   children: ReactNode;
 };
 
-function TitleButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onPointerDown={(event) => event.stopPropagation()}
-      onClick={onClick}
-      className="grid size-6 place-items-center bg-chrome text-ink bevel-raised active:bevel-sunken focus-visible:focus-dotted sm:size-5"
-    >
-      {children}
-    </button>
-  );
-}
-
 export function Window({
+  variant,
   app,
   state,
   active,
@@ -59,9 +68,10 @@ export function Window({
   const maximized = state.maximized || compact;
   const titleId = `window-title-${app.id}`;
 
+  const { origin, TitleBar, frame, body } = variants[variant];
   const cascade = (state.order % CASCADE_SLOTS) * CASCADE_STEP;
-  const top = ORIGIN.top + cascade;
-  const left = ORIGIN.left + cascade;
+  const top = origin.top + cascade;
+  const left = origin.left + cascade;
 
   const style: MotionStyle = maximized
     ? { zIndex: state.z, x: 0, y: 0 }
@@ -93,50 +103,36 @@ export function Window({
       transition={{ duration: 0.14, ease: "easeOut" }}
       style={style}
       className={cn(
-        "absolute flex flex-col bg-chrome p-1 bevel-raised",
-        maximized && "inset-0",
+        "absolute flex flex-col",
+        frame,
+        maximized && "inset-0 rounded-none",
         state.minimized && "hidden",
-        active && "shadow-2xl shadow-chrome-dark/40",
+        variant === "windows" && active && "shadow-2xl shadow-chrome-dark/40",
       )}
     >
-      <header
-        onPointerDown={(event) => !maximized && controls.start(event)}
-        onDoubleClick={() => !compact && onToggleMaximize()}
-        className={cn(
-          "flex h-8 shrink-0 touch-none items-center gap-2 px-1 select-none sm:h-7",
-          active ? "titlebar-active" : "titlebar-inactive",
-          !maximized && "cursor-grab active:cursor-grabbing",
-        )}
-      >
-        <AppIcon icon={app.icon} tone={app.tone} size="sm" />
-        <h2 id={titleId} className="min-w-0 flex-1 truncate text-ui font-bold text-surface">
-          {app.title}
-        </h2>
-        <div className="flex gap-0.5">
-          <TitleButton label={`Minimize ${app.title}`} onClick={onMinimize}>
-            <Minus aria-hidden className="size-3" strokeWidth={3} />
-          </TitleButton>
-          {!compact && (
-            <TitleButton label={maximized ? `Restore ${app.title}` : `Maximize ${app.title}`} onClick={onToggleMaximize}>
-              {maximized ? (
-                <Copy aria-hidden className="size-3" strokeWidth={2.5} />
-              ) : (
-                <Square aria-hidden className="size-3" strokeWidth={2.5} />
-              )}
-            </TitleButton>
-          )}
-          <span aria-hidden className="w-0.5" />
-          <TitleButton label={`Close ${app.title}`} onClick={onClose}>
-            <X aria-hidden className="size-3.5" strokeWidth={3} />
-          </TitleButton>
-        </div>
-      </header>
+      <TitleBar
+        app={app}
+        titleId={titleId}
+        active={active}
+        maximized={maximized}
+        compact={compact}
+        draggable={!maximized}
+        handleProps={{
+          onPointerDown: (event) => !maximized && controls.start(event),
+          onDoubleClick: () => !compact && onToggleMaximize(),
+        }}
+        onClose={onClose}
+        onMinimize={onMinimize}
+        onToggleMaximize={onToggleMaximize}
+      />
 
-      <div className="mt-1 min-h-0 flex-1 overflow-auto bg-surface bevel-sunken select-text">{children}</div>
+      <div className={cn("min-h-0 flex-1 overflow-auto select-text", body)}>{children}</div>
 
-      <footer className="mt-1 flex shrink-0">
-        <p className="min-w-0 flex-1 truncate px-2 py-0.5 text-micro text-ink-muted bevel-thin">{app.status}</p>
-      </footer>
+      {variant === "windows" && (
+        <footer className="mt-1 flex shrink-0">
+          <p className="min-w-0 flex-1 truncate px-2 py-0.5 text-micro text-ink-muted bevel-thin">{app.status}</p>
+        </footer>
+      )}
     </motion.section>
   );
 }

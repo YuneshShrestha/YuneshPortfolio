@@ -11,7 +11,7 @@ export function StartLogo({ size = "sm" }: { size?: keyof typeof sizes }) {
     <span
       aria-hidden
       className={cn(
-        "grid place-items-center titlebar-active font-mono font-bold text-surface bevel-raised",
+        "grid place-items-center rounded-os titlebar-active font-mono font-bold text-surface bevel-raised",
         sizes[size],
       )}
     >

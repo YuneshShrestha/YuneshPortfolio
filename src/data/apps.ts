@@ -1,4 +1,4 @@
-import { Briefcase, Cpu, FileText, FolderGit2, GraduationCap, Mail, User } from "lucide-react";
+import { Briefcase, Cpu, FileText, FolderGit2, GraduationCap, Mail, Settings, User } from "lucide-react";
 import { certifications, education } from "@/data/education";
 import { experience } from "@/data/experience";
 import { profile } from "@/data/profile";
@@ -72,9 +72,21 @@ export const apps: readonly AppDefinition[] = [
     size: { width: 760, height: 640 },
     status: "Portable Document Format",
   },
+  {
+    id: "settings",
+    title: "Settings",
+    label: "Settings",
+    icon: Settings,
+    tone: "slate",
+    size: { width: 520, height: 600 },
+    status: "Appearance",
+  },
 ];
 
 export const appsById = Object.fromEntries(apps.map((app) => [app.id, app])) as Record<
   AppId,
   AppDefinition
 >;
+
+/** Apps pinned to the dock / favourites row on the phone home screens. */
+export const mobileDockIds: readonly AppId[] = ["about", "projects", "contact", "resume"];

@@ -1,11 +1,12 @@
 "use client";
 
 import { Download } from "lucide-react";
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { AppIcon } from "@/components/ui/AppIcon";
 import { BrandIcon } from "@/components/ui/BrandIcon";
 import { apps } from "@/data/apps";
 import { profile } from "@/data/profile";
+import { useMenuKeyboard } from "@/hooks/useMenu";
 import type { AppId } from "@/types/os";
 
 type StartMenuProps = {
@@ -24,25 +25,7 @@ function ItemIcon({ children }: { children: ReactNode }) {
 export function StartMenu({ id, onOpenApp, onClose }: StartMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    menuRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-  }, []);
-
-  function handleKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    const items = Array.from(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []);
-    const index = items.indexOf(document.activeElement as HTMLElement);
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-
-    if (step) {
-      event.preventDefault();
-      items[(index + step + items.length) % items.length]?.focus();
-    } else if (event.key === "Home" || event.key === "End") {
-      event.preventDefault();
-      items[event.key === "Home" ? 0 : items.length - 1]?.focus();
-    } else if (event.key === "Escape" || event.key === "Tab") {
-      onClose();
-    }
-  }
+  const handleKeyDown = useMenuKeyboard(menuRef, onClose);
 
   return (
     <div
