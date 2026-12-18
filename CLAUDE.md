@@ -48,3 +48,22 @@ An interactive Windows 95-inspired personal developer portfolio.
 - 15% Bento Grid.
 - Desktop-first, fully responsive.
 - Authentic retro interface with premium modern execution.
+
+
+## Personal Information Source of Truth
+
+Primary reference:
+- `Yunesh_Shrestha___Resume.pdf`
+
+Before implementing portfolio content:
+- Read and analyze the resume.
+- Extract education, experience, skills, certifications and achievements.
+- Use the resume as the primary source of truth.
+- Cross-reference it with the portfolio specification.
+- Do not invent missing information.
+- Preserve accurate job titles, dates and company names.
+
+If the resume and project specification conflict:
+- Identify the discrepancy.
+- Prefer verified information.
+- Do not silently invent or modify professional history.
