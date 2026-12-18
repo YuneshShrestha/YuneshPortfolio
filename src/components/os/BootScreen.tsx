@@ -23,10 +23,21 @@ export function BootScreen() {
 
   useEffect(() => {
     if (document.documentElement.dataset.booted) return;
-    const timer = window.setTimeout(dismiss, BOOT_DURATION_MS);
+    let timer: number | undefined;
+
+    // Dismiss once the page has fully loaded. performance.now() counts from navigation
+    // start, so a slow load closes immediately instead of adding the minimum on top.
+    function scheduleDismiss() {
+      timer = window.setTimeout(dismiss, Math.max(0, BOOT_DURATION_MS - performance.now()));
+    }
+
+    if (document.readyState === "complete") scheduleDismiss();
+    else window.addEventListener("load", scheduleDismiss, { once: true });
     window.addEventListener("keydown", dismiss, { once: true });
+
     return () => {
       window.clearTimeout(timer);
+      window.removeEventListener("load", scheduleDismiss);
       window.removeEventListener("keydown", dismiss);
     };
   }, [dismiss]);

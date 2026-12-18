@@ -1,13 +1,21 @@
 "use client";
 
 import { Download, ExternalLink, FileText } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RetroLink } from "@/components/ui/RetroButton";
 import { profile } from "@/data/profile";
+
+// Some browsers never fire `load` for an embedded PDF, so the message also clears on a timer.
+const LOADING_FALLBACK_MS = 3000;
 
 export function ResumeApp() {
   const [loaded, setLoaded] = useState(false);
   const { href, fileName } = profile.resume;
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLoaded(true), LOADING_FALLBACK_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   return (
     <div className="flex h-full flex-col">
