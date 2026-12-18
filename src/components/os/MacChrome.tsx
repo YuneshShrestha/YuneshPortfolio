@@ -66,6 +66,7 @@ export function Dock({ windows, onOpenApp }: DockProps) {
           <li key={app.id} className="flex flex-col items-center">
             <button
               type="button"
+              data-dock-app={app.id}
               aria-label={`Open ${app.title}`}
               title={app.title}
               onClick={() => onOpenApp(app.id)}

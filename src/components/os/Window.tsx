@@ -1,10 +1,11 @@
 "use client";
 
 import { motion, type MotionStyle, useDragControls, useMotionValue, useReducedMotion } from "framer-motion";
-import type { ReactNode, RefObject } from "react";
+import { type ReactNode, type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ClassicTitleBar, LinuxTitleBar, MacTitleBar, type TitleBarProps } from "@/components/os/TitleBars";
 import { cn } from "@/lib/cn";
-import type { AppDefinition, DesktopPlatform, WindowState } from "@/types/os";
+import { getDockIconRect, playGenieAnimation } from "@/lib/genie";
+import type { AppDefinition, AppId, DesktopPlatform, WindowState } from "@/types/os";
 
 const CASCADE_STEP = 28;
 const CASCADE_SLOTS = 6;
@@ -45,6 +46,7 @@ type WindowProps = {
   onClose: () => void;
   onMinimize: () => void;
   onToggleMaximize: () => void;
+  onTransitionChange?: (id: AppId, transitioning: boolean) => void;
   children: ReactNode;
 };
 
@@ -59,12 +61,88 @@ export function Window({
   onClose,
   onMinimize,
   onToggleMaximize,
+  onTransitionChange,
   children,
 }: WindowProps) {
   const controls = useDragControls();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const reduceMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const cancelGenieRef = useRef<(() => void) | null>(null);
+  const [prevMinimized, setPrevMinimized] = useState(state.minimized);
+  const [isRestoring, setIsRestoring] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  if (prevMinimized !== state.minimized) {
+    setPrevMinimized(state.minimized);
+    if (prevMinimized && !state.minimized && variant === "mac" && !reduceMotion) {
+      setIsRestoring(true);
+    } else if (state.minimized) {
+      setIsRestoring(false);
+    }
+  }
+
+  useEffect(() => {
+    return () => {
+      cancelGenieRef.current?.();
+      cancelGenieRef.current = null;
+      onTransitionChange?.(app.id, false);
+    };
+  }, [app.id, onTransitionChange]);
+
+  useLayoutEffect(() => {
+    if (!isRestoring) return;
+    const element = sectionRef.current;
+    const dockRect = getDockIconRect(app.id);
+
+    if (!element || !dockRect) {
+      setIsRestoring(false);
+      return;
+    }
+
+    const winRect = element.getBoundingClientRect();
+    cancelGenieRef.current?.();
+    onTransitionChange?.(app.id, true);
+
+    cancelGenieRef.current = playGenieAnimation({
+      element,
+      winRect,
+      dockRect,
+      direction: "restore",
+      onComplete: () => {
+        cancelGenieRef.current = null;
+        setIsRestoring(false);
+        onTransitionChange?.(app.id, false);
+      },
+    });
+  }, [isRestoring, app.id, onTransitionChange]);
+
+  const handleMinimize = useCallback(() => {
+    if (isRestoring || cancelGenieRef.current) return;
+
+    if (variant === "mac" && !reduceMotion && sectionRef.current) {
+      const dockRect = getDockIconRect(app.id);
+      if (dockRect) {
+        const element = sectionRef.current;
+        const winRect = element.getBoundingClientRect();
+        onTransitionChange?.(app.id, true);
+        cancelGenieRef.current = playGenieAnimation({
+          element,
+          winRect,
+          dockRect,
+          direction: "minimize",
+          onComplete: () => {
+            cancelGenieRef.current = null;
+            onTransitionChange?.(app.id, false);
+          },
+        });
+      }
+    }
+
+    onMinimize();
+  }, [app.id, isRestoring, onMinimize, onTransitionChange, reduceMotion, variant]);
+
   const maximized = state.maximized || compact;
   const titleId = `window-title-${app.id}`;
 
@@ -87,6 +165,7 @@ export function Window({
 
   return (
     <motion.section
+      ref={sectionRef}
       role="dialog"
       aria-labelledby={titleId}
       drag={!maximized}
@@ -95,18 +174,22 @@ export function Window({
       dragMomentum={false}
       dragElastic={0}
       dragConstraints={constraintsRef}
+      onDragStart={() => setIsDragging(true)}
+      onDragEnd={() => setIsDragging(false)}
       onPointerDownCapture={onFocus}
       onFocusCapture={onFocus}
-      initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+      aria-hidden={state.minimized || isRestoring || undefined}
+      inert={state.minimized || isRestoring}
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
       transition={{ duration: 0.14, ease: "easeOut" }}
       style={style}
       className={cn(
         "absolute flex flex-col",
         frame,
         maximized && "inset-0 rounded-none",
-        state.minimized && "hidden",
+        (state.minimized || isRestoring) && "invisible pointer-events-none",
         variant === "windows" && active && "shadow-2xl shadow-chrome-dark/40",
       )}
     >
@@ -122,11 +205,11 @@ export function Window({
           onDoubleClick: () => !compact && onToggleMaximize(),
         }}
         onClose={onClose}
-        onMinimize={onMinimize}
+        onMinimize={handleMinimize}
         onToggleMaximize={onToggleMaximize}
       />
 
-      <div className={cn("min-h-0 flex-1 overflow-auto select-text", body)}>{children}</div>
+      <div className={cn("min-h-0 flex-1 overflow-auto select-text", body, isDragging && "pointer-events-none")}>{children}</div>
 
       {variant === "windows" && (
         <footer className="mt-1 flex shrink-0">

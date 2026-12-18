@@ -23,10 +23,24 @@ export function Desktop({ platform }: { platform: DesktopPlatform }) {
   const { windows, activeId, open, close, focus, minimize, toggleMaximize } = useWindowManager(INITIAL_WINDOWS);
   const compact = useMediaQuery(COMPACT_QUERY);
   const areaRef = useRef<HTMLElement>(null);
+  const transitioningRef = useRef<Set<AppId>>(new Set());
   const [selected, setSelected] = useState<AppId | null>(null);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const closeOverview = useCallback(() => setOverviewOpen(false), []);
   const toggleOverview = useCallback(() => setOverviewOpen((value) => !value), []);
+
+  const handleOpen = useCallback(
+    (id: AppId) => {
+      if (transitioningRef.current.has(id)) return;
+      open(id);
+    },
+    [open],
+  );
+
+  const setWindowTransitioning = useCallback((id: AppId, transitioning: boolean) => {
+    if (transitioning) transitioningRef.current.add(id);
+    else transitioningRef.current.delete(id);
+  }, []);
 
   function handleTaskClick(id: AppId) {
     if (id === activeId) minimize(id);
@@ -40,7 +54,7 @@ export function Desktop({ platform }: { platform: DesktopPlatform }) {
         platform === "windows" ? "desktop-pattern" : "wallpaper",
       )}
     >
-      {platform === "mac" && <MenuBar activeId={activeId} onOpenApp={open} />}
+      {platform === "mac" && <MenuBar activeId={activeId} onOpenApp={handleOpen} />}
       {platform === "linux" && (
         <TopBar overviewOpen={overviewOpen} onToggleOverview={toggleOverview} onOpenApp={open} />
       )}
@@ -99,6 +113,7 @@ export function Desktop({ platform }: { platform: DesktopPlatform }) {
                   onClose={() => close(win.id)}
                   onMinimize={() => minimize(win.id)}
                   onToggleMaximize={() => toggleMaximize(win.id)}
+                  onTransitionChange={setWindowTransitioning}
                 >
                   <App openApp={open} />
                 </Window>
@@ -110,7 +125,7 @@ export function Desktop({ platform }: { platform: DesktopPlatform }) {
         </main>
       </div>
 
-      {platform === "mac" && <Dock windows={windows} onOpenApp={open} />}
+      {platform === "mac" && <Dock windows={windows} onOpenApp={handleOpen} />}
       {platform === "windows" && (
         <Taskbar windows={windows} activeId={activeId} onOpenApp={open} onTaskClick={handleTaskClick} />
       )}

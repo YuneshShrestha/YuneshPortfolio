@@ -10,7 +10,7 @@ import { profile } from "@/data/profile";
 type Status = { kind: "idle" } | { kind: "error"; message: string } | { kind: "sent" };
 
 const fieldClass =
-  "w-full bg-surface px-2 py-1.5 text-ui text-ink bevel-sunken placeholder:text-ink-subtle focus-visible:outline-1 focus-visible:outline-title";
+  "w-full appearance-none bg-surface px-2 py-1.5 text-ui text-ink bevel-sunken placeholder:text-ink-subtle focus-visible:outline-1 focus-visible:outline-title";
 
 const channels = [
   { label: "Email", value: profile.email, href: `mailto:${profile.email}`, icon: <Mail aria-hidden className="size-4" /> },
@@ -90,7 +90,7 @@ export function ContactApp() {
               id={`${id}-message`}
               name="message"
               rows={5}
-              className={`${fieldClass} resize-y`}
+              className={`${fieldClass} block resize-y`}
               aria-invalid={status.kind === "error"}
               aria-describedby={`${id}-status`}
               onChange={() => status.kind === "error" && setStatus({ kind: "idle" })}

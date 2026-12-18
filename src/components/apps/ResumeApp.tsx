@@ -1,16 +1,18 @@
 "use client";
 
 import { Download, ExternalLink, FileText } from "lucide-react";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { RetroLink } from "@/components/ui/RetroButton";
 import { profile } from "@/data/profile";
 
 // Some browsers never fire `load` for an embedded PDF, so the message also clears on a timer.
 const LOADING_FALLBACK_MS = 3000;
 
-export function ResumeApp() {
+const { href, fileName } = profile.resume;
+const PDF_VIEWER_SRC = `${href}#view=FitH`;
+
+export const ResumeApp = memo(function ResumeApp() {
   const [loaded, setLoaded] = useState(false);
-  const { href, fileName } = profile.resume;
 
   useEffect(() => {
     const timer = window.setTimeout(() => setLoaded(true), LOADING_FALLBACK_MS);
@@ -30,14 +32,14 @@ export function ResumeApp() {
         </RetroLink>
       </div>
 
-      <div className="relative hidden min-h-0 flex-1 bg-chrome-shadow sm:block">
+      <div className="relative hidden min-h-0 flex-1 bg-chrome-shadow sm:block [contain:strict]">
         {!loaded && (
           <p role="status" className="absolute inset-0 grid place-items-center text-ui text-surface">
             Loading {fileName}…
           </p>
         )}
         <iframe
-          src={`${href}#view=FitH`}
+          src={PDF_VIEWER_SRC}
           title={`${profile.name} — ${fileName}`}
           onLoad={() => setLoaded(true)}
           className="relative size-full border-0"
@@ -51,4 +53,4 @@ export function ResumeApp() {
       </div>
     </div>
   );
-}
+});
