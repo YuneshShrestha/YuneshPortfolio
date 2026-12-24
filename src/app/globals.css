@@ -250,11 +250,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Skip the boot screen when it already ran this session (set by an inline script). */
-  html[data-booted] [data-boot-screen] {
-    display: none;
-  }
-
   ::selection {
     background: var(--color-highlight);
     color: var(--color-surface);
@@ -291,4 +286,10 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Skip the boot screen when it already ran this session (set by an inline script).
+ * Kept unlayered so it overrides Tailwind's `flex` utility on [data-boot-screen]. */
+html[data-booted] [data-boot-screen] {
+  display: none;
 }
