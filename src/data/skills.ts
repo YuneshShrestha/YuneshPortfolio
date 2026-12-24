@@ -1,6 +1,6 @@
 import type { SkillGroup } from "@/types/content";
 
-// Source: "Technologies" section of Yunesh_Shrestha___Resume.pdf.
+// Source: "Technologies" section of Yunesh_Shrestha_Resume.pdf.
 // Grouping is presentational only; every item appears on the resume.
 export const skills: readonly string[] = [
   "Mobile Development",

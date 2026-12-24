@@ -1,6 +1,6 @@
 import type { Project } from "@/types/content";
 
-// Source: Yunesh_Shrestha___Resume.pdf. Links are the resume's own hyperlinks.
+// Source: Yunesh_Shrestha_Resume.pdf. Links are the resume's own hyperlinks.
 export const projects: readonly Project[] = [
   {
     name: "Briz App",

@@ -1,6 +1,6 @@
 import type { Experience } from "@/types/content";
 
-// Source: Yunesh_Shrestha___Resume.pdf (order preserved).
+// Source: Yunesh_Shrestha_Resume.pdf (order preserved).
 export const experience: readonly Experience[] = [
   {
     role: "Flutter Developer",

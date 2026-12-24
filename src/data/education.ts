@@ -1,6 +1,6 @@
 import type { Certification, Education } from "@/types/content";
 
-// Source: Yunesh_Shrestha___Resume.pdf.
+// Source: Yunesh_Shrestha_Resume.pdf.
 export const education: readonly Education[] = [
   {
     institution: "Tribhuvan University",

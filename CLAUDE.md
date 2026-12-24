@@ -53,7 +53,7 @@ An interactive Windows 95-inspired personal developer portfolio.
 ## Personal Information Source of Truth
 
 Primary reference:
-- `Yunesh_Shrestha___Resume.pdf`
+- `Yunesh_Shrestha_Resume.pdf`
 
 Before implementing portfolio content:
 - Read and analyze the resume.
