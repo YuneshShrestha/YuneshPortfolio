@@ -4,14 +4,28 @@ import { Check, Monitor, RotateCcw, Smartphone } from "lucide-react";
 import { BentoTile } from "@/components/ui/Panel";
 import { RetroButton } from "@/components/ui/RetroButton";
 import { setPlatformOverride, useDetectedPlatform, usePlatform, usePlatformOverride } from "@/hooks/usePlatform";
+import { showSnackbar } from "@/hooks/useSnackbar";
 import { cn } from "@/lib/cn";
 import { isMobilePlatform, PLATFORMS } from "@/lib/platform";
+import type { Platform } from "@/types/os";
 
 export function SettingsApp() {
   const current = usePlatform();
   const detected = useDetectedPlatform();
   const override = usePlatformOverride();
   const detectedLabel = PLATFORMS.find((platform) => platform.id === detected)?.label;
+
+  function handleSelect(target: Platform) {
+    if (detected && isMobilePlatform(target) !== isMobilePlatform(detected)) {
+      showSnackbar(
+        isMobilePlatform(target)
+          ? "Open this site on a phone to experience the mobile view."
+          : "Open this site on a laptop or desktop to experience the desktop view.",
+      );
+      return;
+    }
+    setPlatformOverride(target === detected ? null : target);
+  }
 
   return (
     <div className="flex flex-col gap-3 p-3 sm:p-4">
@@ -38,7 +52,7 @@ export function SettingsApp() {
                   name="platform"
                   value={platform.id}
                   checked={checked}
-                  onChange={() => setPlatformOverride(platform.id === detected ? null : platform.id)}
+                  onChange={() => handleSelect(platform.id)}
                   className="sr-only"
                 />
                 <Icon aria-hidden className="size-4 shrink-0" />

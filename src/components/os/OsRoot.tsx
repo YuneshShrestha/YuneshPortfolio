@@ -3,6 +3,7 @@
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { BootScreen } from "@/components/os/BootScreen";
 import { Desktop } from "@/components/os/Desktop";
+import { SnackbarHost } from "@/components/ui/Snackbar";
 import { usePlatform } from "@/hooks/usePlatform";
 import { isMobilePlatform } from "@/lib/platform";
 
@@ -22,6 +23,7 @@ export function OsRoot() {
           <Desktop key={platform} platform={platform} />
         ))}
       <BootScreen />
+      <SnackbarHost />
     </div>
   );
 }
