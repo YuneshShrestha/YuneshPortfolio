@@ -8,7 +8,7 @@ export function SkillsApp() {
     <AppPage>
       <h2 className="text-lg font-semibold tracking-tight">Skills &amp; Technologies</h2>
       <GroupBox legend="Proficient in">
-        <ChipList items={profile.proficiencies} variant="strong" />
+        <ChipList items={profile.proficiencies} />
       </GroupBox>
       <GroupBox legend="Skills">
         <ChipList items={skills} />

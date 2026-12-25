@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { ArrowLeft, BatteryFull, ChevronLeft, Circle, Signal, Square, Triangle, Wifi, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { appComponents } from "@/components/apps/registry";
 import { MobileHome } from "@/components/mobile/MobileHome";
 import { Clock } from "@/components/os/Clock";
@@ -101,8 +101,74 @@ type RecentsProps = {
   onDismiss: () => void;
 };
 
+type RecentCardProps = {
+  id: AppId;
+  reduceMotion: boolean | null;
+  onOpen: (id: AppId) => void;
+  onClose: (id: AppId) => void;
+};
+
+function RecentCard({ id, reduceMotion, onOpen, onClose }: RecentCardProps) {
+  const app = appsById[id];
+  const y = useMotionValue(0);
+  const opacity = useTransform(y, [-180, 0], [0.2, 1]);
+  const draggedRef = useRef(false);
+
+  return (
+    <motion.li
+      layout={!reduceMotion}
+      style={{ y, opacity }}
+      initial={false}
+      exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -220 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
+      drag="y"
+      dragConstraints={{ top: -240, bottom: 0 }}
+      dragElastic={{ top: 0.5, bottom: 0.15 }}
+      dragSnapToOrigin
+      onDragStart={() => {
+        draggedRef.current = true;
+      }}
+      onDragEnd={(_, info) => {
+        if (info.offset.y < -80 || info.velocity.y < -400) {
+          onClose(id);
+        }
+        requestAnimationFrame(() => {
+          draggedRef.current = false;
+        });
+      }}
+      className="flex w-3/5 shrink-0 snap-center flex-col gap-2 touch-pan-x"
+    >
+      <div className="flex items-center gap-2 text-ui text-white">
+        <AppIcon icon={app.icon} tone={app.tone} size="sm" shape="circle" />
+        <span className="min-w-0 flex-1 truncate">{app.title}</span>
+        <button
+          type="button"
+          aria-label={`Close ${app.title}`}
+          onClick={() => onClose(id)}
+          className="grid size-7 place-items-center rounded-full bg-white/15 focus-visible:focus-dotted"
+        >
+          <X aria-hidden className="size-4" />
+        </button>
+      </div>
+      <button
+        type="button"
+        aria-label={`Switch to ${app.title}`}
+        onClick={() => {
+          if (!draggedRef.current) onOpen(id);
+        }}
+        className="flex aspect-9/16 flex-col items-center justify-center gap-3 rounded-3xl bg-surface-muted text-ink shadow-2xl focus-visible:focus-dotted"
+      >
+        <AppIcon icon={app.icon} tone={app.tone} size="xl" shape="circle" />
+        <span className="text-sm font-medium">{app.title}</span>
+      </button>
+    </motion.li>
+  );
+}
+
 /** Android overview: cards for every running app, newest first. */
 function Recents({ ids, onOpen, onCloseApp, onDismiss }: RecentsProps) {
+  const reduceMotion = useReducedMotion();
+
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") onDismiss();
@@ -127,35 +193,21 @@ function Recents({ ids, onOpen, onCloseApp, onDismiss }: RecentsProps) {
         <p className="text-center text-sm text-white/80">No recent apps</p>
       ) : (
         <>
-          <ul className="flex snap-x gap-4 overflow-x-auto px-10 pb-2">
-            {ids.map((id) => {
-              const app = appsById[id];
-              return (
-                <li key={id} className="flex w-3/5 shrink-0 snap-center flex-col gap-2">
-                  <div className="flex items-center gap-2 text-ui text-white">
-                    <AppIcon icon={app.icon} tone={app.tone} size="sm" shape="circle" />
-                    <span className="min-w-0 flex-1 truncate">{app.title}</span>
-                    <button
-                      type="button"
-                      aria-label={`Close ${app.title}`}
-                      onClick={() => onCloseApp(id)}
-                      className="grid size-7 place-items-center rounded-full bg-white/15 focus-visible:focus-dotted"
-                    >
-                      <X aria-hidden className="size-4" />
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    aria-label={`Switch to ${app.title}`}
-                    onClick={() => onOpen(id)}
-                    className="flex aspect-9/16 flex-col items-center justify-center gap-3 rounded-3xl bg-surface-muted text-ink shadow-2xl focus-visible:focus-dotted"
-                  >
-                    <AppIcon icon={app.icon} tone={app.tone} size="xl" shape="circle" />
-                    <span className="text-sm font-medium">{app.title}</span>
-                  </button>
-                </li>
-              );
-            })}
+          <ul
+            onClick={(event) => event.target === event.currentTarget && onDismiss()}
+            className="-mt-32 -mb-4 flex snap-x gap-4 overflow-x-auto px-10 pt-32 pb-6"
+          >
+            <AnimatePresence initial={false}>
+              {ids.map((id) => (
+                <RecentCard
+                  key={id}
+                  id={id}
+                  reduceMotion={reduceMotion}
+                  onOpen={onOpen}
+                  onClose={onCloseApp}
+                />
+              ))}
+            </AnimatePresence>
           </ul>
           <button
             type="button"
